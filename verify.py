@@ -30,7 +30,9 @@ def main():
 
         check("sem erros de JS", not errors, "; ".join(errors))
         check("titulo", "ARA 401 Sentinela" in page.title())
-        check("Lia 166 px opacos", ev("window.__liaOpacos") == 166, str(ev("window.__liaOpacos")))
+        check("radar do posto de vigia ativo", ev("window.__radar") is True)
+        check("sem sprite da Lia", ev("document.querySelectorAll('canvas').length") == 1
+              and page.locator("#radar").count() == 1)
 
         esperado_abc = hashlib.sha256(b"abc").hexdigest()
         check("sha256('abc') confere com hashlib",

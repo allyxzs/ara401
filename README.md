@@ -8,7 +8,7 @@
 ![Idioma](https://img.shields.io/badge/idioma-pt--BR-ffc857?style=flat-square)
 ![CI](https://github.com/allyxzs/ara401/actions/workflows/ci.yml/badge.svg)
 
-O **ARA 401 Sentinela** faz parte da família **ARA 400**: agentes locais, privados e especializados — um número, uma função. A função do 401 é vigiar a integridade dos seus arquivos importantes **sem que nenhum deles saia da sua máquina**.
+O **ARA 401 Sentinela** faz parte da família **ARA 400**: agentes locais, privados e especializados — um número, uma função. A função do 401 é vigiar a integridade dos seus arquivos importantes **sem que nenhum deles saia da sua máquina**. A identidade visual é a de um posto de vigia noturno: radar varrendo a noite, luz de lamparina âmbar e livro de registro em tipografia serifada.
 
 🌐 **Use agora:** https://allyxzs.github.io/ara401/
 🎻 **Família completa:** https://allyxzs.github.io/ara400/
@@ -48,7 +48,7 @@ O **ARA 401 Sentinela** faz parte da família **ARA 400**: agentes locais, priva
 ## Desenvolvimento
 
 ```bash
-# verificação headless (31 checks: hash conhecido, detecção de
+# verificação headless (32 checks: hash conhecido, detecção de
 # alteração/remoção/adição, persistência, import inválido, a11y, mobile)
 ~/workspace/mazora-run/.venv/bin/python verify.py
 

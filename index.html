@@ -6,56 +6,57 @@
 <title>ARA 401 Sentinela — integridade de arquivos, 100% local</title>
 <meta name="description" content="Monitor local de integridade de arquivos da família ARA 400: hashes SHA-256 no navegador, linha de base no seu aparelho e relatório do que mudou, sumiu ou apareceu.">
 <style>
-:root{--bg:#0d1512;--painel:#16211c;--painel2:#1c2b23;--texto:#e8f3ec;--muted:#9db8a9;--verde:#3ddc97;--verde2:#1f9d6c;--amarelo:#ffc857;--vermelho:#ff6b6b;--azul:#57b6ff;--borda:#2a3d33}
+:root{--noite:#10131f;--noite2:#171b2e;--papel:#f2e8d5;--tinta:#e9e2d0;--fraco:#a49bc4;--ambar:#ffb454;--ambar2:#e08a2e;--verde:#7ee2a8;--vermelho:#ff7a72;--azul:#7cc4ff;--linha:#2c3352}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#1d3a2c 0,var(--bg) 55%);color:var(--texto);line-height:1.5}
-:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px;border-radius:6px}
-header,main,footer{max-width:1080px;margin:0 auto;padding:0 20px}
-header{display:flex;gap:20px;align-items:center;padding-top:36px;flex-wrap:wrap}
-#lia{image-rendering:pixelated;width:96px;height:96px;flex:0 0 auto}
-h1{margin:0;font-size:clamp(1.7rem,4.5vw,2.6rem);letter-spacing:.5px}
-h1 .num{color:var(--verde)}
-.sub{color:var(--muted);max-width:640px;margin:.4em 0 0}
-.badge{display:inline-block;background:var(--painel2);border:1px solid var(--borda);color:var(--verde);border-radius:999px;padding:2px 12px;font-size:.82rem;font-weight:600}
-main{padding-top:10px;padding-bottom:30px}
-section{background:var(--painel);border:1px solid var(--borda);border-radius:16px;padding:20px;margin:18px 0}
-h2{margin:0 0 6px;font-size:1.25rem}
-h3{margin:14px 0 6px;font-size:1rem}
-.dica{color:var(--muted);font-size:.92rem;margin:.2em 0 12px}
+body{margin:0;font-family:Georgia,"Times New Roman",serif;background:radial-gradient(900px 480px at 15% -5%,#232a4d 0,var(--noite) 55%),var(--noite);color:var(--tinta);line-height:1.55}
+:focus-visible{outline:3px solid var(--ambar);outline-offset:2px;border-radius:4px}
+header,main,footer{max-width:1060px;margin:0 auto;padding:0 20px}
+header{display:flex;gap:28px;align-items:center;padding-top:42px;flex-wrap:wrap}
+#radar{width:168px;height:168px;flex:0 0 auto;border-radius:50%;box-shadow:0 0 60px rgba(255,180,84,.18),inset 0 0 40px rgba(0,0,0,.5)}
+.carimbo{display:inline-block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ambar);border:1.5px solid var(--ambar2);border-radius:3px;padding:3px 10px;transform:rotate(-1.2deg)}
+h1{margin:.25em 0 0;font-size:clamp(2.2rem,6vw,3.6rem);font-weight:700;letter-spacing:.01em;color:var(--papel)}
+h1 .num{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.42em;color:var(--ambar);vertical-align:.9em;letter-spacing:.14em}
+.sub{color:var(--fraco);max-width:600px;margin:.5em 0 0;font-size:1.05rem}
+main{padding-top:8px;padding-bottom:30px}
+section{background:linear-gradient(180deg,var(--noite2),#141830);border:1px solid var(--linha);border-left:4px solid var(--ambar2);border-radius:6px 18px 18px 6px;padding:22px 24px;margin:20px 0}
+h2{margin:0 0 6px;font-size:1.35rem;color:var(--papel)}
+h3{margin:14px 0 6px;font-size:1.05rem}
+.dica{color:var(--fraco);font-size:.95rem;margin:.2em 0 12px;font-style:italic}
 .linha{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-button,.botao{background:var(--verde2);color:#06251a;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:.95rem}
-button.secundario{background:var(--painel2);color:var(--texto);border:1px solid var(--borda)}
-button.perigo{background:#4a2226;color:#ffb3b3;border:1px solid #6e3038}
-button:hover{filter:brightness(1.12)}
-select,input[type=text]{background:var(--painel2);color:var(--texto);border:1px solid var(--borda);border-radius:10px;padding:10px 12px;font-size:.95rem;max-width:100%}
-#zona{border:2px dashed var(--verde2);border-radius:16px;padding:34px 18px;text-align:center;background:rgba(61,220,151,.05);transition:background .15s}
-#zona.arrastando{background:rgba(61,220,151,.18)}
-#zona .grande{font-size:1.15rem;font-weight:700}
+button{background:var(--ambar);color:#2a1a05;border:0;border-radius:3px 12px 12px 3px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:.95rem;font-family:inherit}
+button.secundario{background:transparent;color:var(--tinta);border:1.5px solid var(--linha)}
+button.perigo{background:transparent;color:#ffb3ad;border:1.5px solid #6e3038}
+button:hover{filter:brightness(1.1)}
+select,input[type=text]{background:#0d1020;color:var(--tinta);border:1.5px solid var(--linha);border-radius:3px 10px 10px 3px;padding:10px 12px;font-size:.95rem;max-width:100%;font-family:inherit}
+#zona{border:2px dashed var(--ambar2);border-radius:6px 22px 22px 6px;padding:36px 18px;text-align:center;background:radial-gradient(420px 160px at 50% 0,rgba(255,180,84,.10),transparent 70%);transition:background .15s}
+#zona.arrastando{background:rgba(255,180,84,.16)}
+#zona .grande{font-size:1.3rem;font-weight:700;color:var(--papel)}
 .modos{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.modos button[aria-pressed=true]{background:var(--verde);color:#06251a}
+.modos button{background:transparent;color:var(--tinta);border:1.5px solid var(--linha)}
+.modos button[aria-pressed=true]{background:var(--ambar);color:#2a1a05;border-color:var(--ambar)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0}
-.stat{background:var(--painel2);border:1px solid var(--borda);border-radius:14px;padding:14px;text-align:center}
-.stat .valor{font-size:1.8rem;font-weight:800}
-.stat .rotulo{color:var(--muted);font-size:.85rem}
-.ok{color:var(--verde)}.mudou{color:var(--amarelo)}.sumiu{color:var(--vermelho)}.novo{color:var(--azul)}
-table{width:100%;border-collapse:collapse;font-size:.9rem}
-th,td{text-align:left;padding:8px;border-bottom:1px solid var(--borda);vertical-align:top;word-break:break-word}
-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;color:var(--muted)}
-.vazio{color:var(--muted);border:1px dashed var(--borda);border-radius:12px;padding:16px;text-align:center}
+.stat{border:1px solid var(--linha);border-top:3px solid var(--ambar2);border-radius:4px;padding:14px;text-align:center;background:rgba(0,0,0,.22)}
+.stat .valor{font-size:1.7rem;font-weight:700;color:var(--papel);font-family:ui-monospace,Menlo,Consolas,monospace}
+.stat .rotulo{color:var(--fraco);font-size:.85rem}
+.ok{color:var(--verde)}.mudou{color:var(--ambar)}.sumiu{color:var(--vermelho)}.novo{color:var(--azul)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:8px;border-bottom:1px dotted var(--linha);vertical-align:top;word-break:break-word}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;color:var(--fraco)}
+.vazio{color:var(--fraco);border:1px dashed var(--linha);border-radius:6px;padding:16px;text-align:center;font-style:italic}
 #avisos{white-space:pre-wrap}
 .erro{color:var(--vermelho)}
-footer{color:var(--muted);padding-bottom:36px;font-size:.9rem}
+footer{color:var(--fraco);padding-bottom:36px;font-size:.92rem}
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media (max-width:480px){#lia{width:72px;height:72px}section{padding:16px}th:nth-child(3),td:nth-child(3){display:none}}
+@media (max-width:480px){#radar{width:124px;height:124px}section{padding:16px}th:nth-child(3),td:nth-child(3){display:none}}
 </style>
 </head>
 <body>
 <header>
-<canvas id="lia" width="16" height="16" role="img" aria-label="Lia, mascote da família ARA 400, em pixel art"></canvas>
+<canvas id="radar" width="336" height="336" role="img" aria-label="Radar do posto de vigia do Sentinela, varrendo a noite em busca de mudanças nos arquivos"></canvas>
 <div>
-<span class="badge">Família ARA 400 · local-first</span>
-<h1><span class="num">ARA 401</span> Sentinela 🛡️</h1>
-<p class="sub">Monitor local de integridade de arquivos: registre o que importa, guarde a linha de base no seu aparelho e descubra depois o que <strong>mudou</strong>, <strong>sumiu</strong> ou <strong>apareceu</strong>. Os hashes SHA-256 são calculados no seu navegador — nenhum arquivo sai da sua máquina.</p>
+<span class="carimbo">Posto de vigia · família ARA 400</span>
+<h1>Sentinela <span class="num">ARA 401</span></h1>
+<p class="sub">Enquanto você dorme, alguém precisa vigiar os arquivos. O Sentinela registra a impressão digital (SHA-256) do que importa e, na próxima ronda, aponta o que <strong>mudou</strong>, <strong>sumiu</strong> ou <strong>apareceu</strong> — tudo calculado no seu navegador, sem nenhum arquivo sair da sua máquina.</p>
 </div>
 </header>
 <main>
@@ -141,11 +142,29 @@ footer{color:var(--muted);padding-bottom:36px;font-size:.9rem}
 <footer>ARA 401 Sentinela · família <a href="https://allyxzs.github.io/ara400/" style="color:var(--verde)">ARA 400</a> — agentes locais, privados e especializados. Um número, uma função. 🛡️</footer>
 <script>
 "use strict";
-const LIA_COLORS={H:"#99293f",S:"#eaa886",E:"#2f6fd0",B:"#23232b",W:"#f5f5f5"};
-const LIA_MAP=["....HHHHHHHH....","...HHHHHHHHHH...","..HHHHHHHHHHHH..","..HHSSSSSSSSHH..","..HSSSSSSSSSSH..","..HSSESSSSESSH..","..HSSSSSSSSSSH..","...SSSSSSSSSS...","...SSSSSSSSSS...","....HHHHHHHH....","...HHHHHHHHHH...","..HHHHBBBBHHHH..","..HHHBBBBBBHHH..","..HHBBBBBBBBHH..","...BBBBBBBBBB...","...WW......WW..."];
-(function(){const c=document.getElementById("lia"),x=c.getContext("2d");let opacos=0;
-LIA_MAP.forEach((r,y)=>{[...r].forEach((ch,px)=>{if(LIA_COLORS[ch]){x.fillStyle=LIA_COLORS[ch];x.fillRect(px,y,1,1);opacos++;}});});
-window.__liaOpacos=opacos;})();
+(function(){const c=document.getElementById("radar"),x=c.getContext("2d");
+const W=c.width,C=W/2;let angulo=0;const pontos=[];
+for(let i=0;i<26;i++){const a=Math.random()*Math.PI*2,r=24+Math.random()*(C-36);
+pontos.push({x:C+Math.cos(a)*r,y:C+Math.sin(a)*r,a:Math.atan2(Math.sin(a),Math.cos(a))});}
+function desenhar(){
+x.clearRect(0,0,W,W);
+const fundo=x.createRadialGradient(C,C,10,C,C,C);
+fundo.addColorStop(0,"#1b2142");fundo.addColorStop(1,"#0b0e1c");
+x.fillStyle=fundo;x.beginPath();x.arc(C,C,C-2,0,Math.PI*2);x.fill();
+x.strokeStyle="rgba(255,180,84,.35)";x.lineWidth=1.5;
+[0.33,0.66,0.98].forEach(f=>{x.beginPath();x.arc(C,C,C*f,0,Math.PI*2);x.stroke();});
+x.strokeStyle="rgba(255,180,84,.18)";
+x.beginPath();x.moveTo(C,4);x.lineTo(C,W-4);x.moveTo(4,C);x.lineTo(W-4,C);x.stroke();
+const grad=x.createConicGradient?x.createConicGradient(angulo,C,C):null;
+if(grad){grad.addColorStop(0,"rgba(255,180,84,.5)");grad.addColorStop(0.12,"rgba(255,180,84,0)");grad.addColorStop(1,"rgba(255,180,84,0)");
+x.fillStyle=grad;x.beginPath();x.arc(C,C,C-2,0,Math.PI*2);x.fill();}
+pontos.forEach(p=>{let d=(angulo-p.a)%(Math.PI*2);if(d<0)d+=Math.PI*2;
+const brilho=Math.max(0,1-d/2.2);
+x.fillStyle=`rgba(126,226,168,${0.25+brilho*0.75})`;
+x.beginPath();x.arc(p.x,p.y,2.4+brilho*2.6,0,Math.PI*2);x.fill();});
+x.fillStyle="#ffb454";x.beginPath();x.arc(C,C,4,0,Math.PI*2);x.fill();
+angulo+=0.012;requestAnimationFrame(desenhar);}
+desenhar();window.__radar=true;})();
 
 const CHAVE="ara401.v1";
 const $=id=>document.getElementById(id);

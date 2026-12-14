@@ -9,4 +9,4 @@
 - Exportação do relatório e da linha de base em JSON; importação validada com rejeições explicadas.
 - Histórico das últimas 50 verificações e opção de aceitar o estado atual como nova base.
 - Acessibilidade (foco visível, aria-labels, aria-live) e layout responsivo sem overflow em 390px.
-- Verificação headless com 31 checks (verify.py).
+- Verificação headless com 32 checks (verify.py).
