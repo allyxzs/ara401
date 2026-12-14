@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARA 401 Sentinela — integridade de arquivos, 100% local</title>
+<meta name="description" content="Monitor local de integridade de arquivos da família ARA 400: hashes SHA-256 no navegador, linha de base no seu aparelho e relatório do que mudou, sumiu ou apareceu.">
+<style>
+:root{--bg:#0d1512;--painel:#16211c;--painel2:#1c2b23;--texto:#e8f3ec;--muted:#9db8a9;--verde:#3ddc97;--verde2:#1f9d6c;--amarelo:#ffc857;--vermelho:#ff6b6b;--azul:#57b6ff;--borda:#2a3d33}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#1d3a2c 0,var(--bg) 55%);color:var(--texto);line-height:1.5}
+:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px;border-radius:6px}
+header,main,footer{max-width:1080px;margin:0 auto;padding:0 20px}
+header{display:flex;gap:20px;align-items:center;padding-top:36px;flex-wrap:wrap}
+#lia{image-rendering:pixelated;width:96px;height:96px;flex:0 0 auto}
+h1{margin:0;font-size:clamp(1.7rem,4.5vw,2.6rem);letter-spacing:.5px}
+h1 .num{color:var(--verde)}
+.sub{color:var(--muted);max-width:640px;margin:.4em 0 0}
+.badge{display:inline-block;background:var(--painel2);border:1px solid var(--borda);color:var(--verde);border-radius:999px;padding:2px 12px;font-size:.82rem;font-weight:600}
+main{padding-top:10px;padding-bottom:30px}
+section{background:var(--painel);border:1px solid var(--borda);border-radius:16px;padding:20px;margin:18px 0}
+h2{margin:0 0 6px;font-size:1.25rem}
+h3{margin:14px 0 6px;font-size:1rem}
+.dica{color:var(--muted);font-size:.92rem;margin:.2em 0 12px}
+.linha{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button,.botao{background:var(--verde2);color:#06251a;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:.95rem}
+button.secundario{background:var(--painel2);color:var(--texto);border:1px solid var(--borda)}
+button.perigo{background:#4a2226;color:#ffb3b3;border:1px solid #6e3038}
+button:hover{filter:brightness(1.12)}
+select,input[type=text]{background:var(--painel2);color:var(--texto);border:1px solid var(--borda);border-radius:10px;padding:10px 12px;font-size:.95rem;max-width:100%}
+#zona{border:2px dashed var(--verde2);border-radius:16px;padding:34px 18px;text-align:center;background:rgba(61,220,151,.05);transition:background .15s}
+#zona.arrastando{background:rgba(61,220,151,.18)}
+#zona .grande{font-size:1.15rem;font-weight:700}
+.modos{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.modos button[aria-pressed=true]{background:var(--verde);color:#06251a}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0}
+.stat{background:var(--painel2);border:1px solid var(--borda);border-radius:14px;padding:14px;text-align:center}
+.stat .valor{font-size:1.8rem;font-weight:800}
+.stat .rotulo{color:var(--muted);font-size:.85rem}
+.ok{color:var(--verde)}.mudou{color:var(--amarelo)}.sumiu{color:var(--vermelho)}.novo{color:var(--azul)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--borda);vertical-align:top;word-break:break-word}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;color:var(--muted)}
+.vazio{color:var(--muted);border:1px dashed var(--borda);border-radius:12px;padding:16px;text-align:center}
+#avisos{white-space:pre-wrap}
+.erro{color:var(--vermelho)}
+footer{color:var(--muted);padding-bottom:36px;font-size:.9rem}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:480px){#lia{width:72px;height:72px}section{padding:16px}th:nth-child(3),td:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<header>
+<canvas id="lia" width="16" height="16" role="img" aria-label="Lia, mascote da família ARA 400, em pixel art"></canvas>
+<div>
+<span class="badge">Família ARA 400 · local-first</span>
+<h1><span class="num">ARA 401</span> Sentinela 🛡️</h1>
+<p class="sub">Monitor local de integridade de arquivos: registre o que importa, guarde a linha de base no seu aparelho e descubra depois o que <strong>mudou</strong>, <strong>sumiu</strong> ou <strong>apareceu</strong>. Os hashes SHA-256 são calculados no seu navegador — nenhum arquivo sai da sua máquina.</p>
+</div>
+</header>
+<main>
+<section aria-labelledby="t-conjunto">
+<h2 id="t-conjunto">1 · Conjunto vigiado</h2>
+<p class="dica">Um conjunto é uma lista de arquivos com sua linha de base (hash + tamanho). Fica salvo automaticamente neste navegador.</p>
+<div class="linha">
+<label for="sel-conjunto">Conjunto</label>
+<select id="sel-conjunto" aria-label="Selecionar conjunto vigiado"></select>
+<input type="text" id="nome-conjunto" placeholder="Nome do novo conjunto" aria-label="Nome do novo conjunto">
+<button id="btn-novo" type="button">➕ Novo conjunto</button>
+<button id="btn-excluir" type="button" class="perigo">Excluir conjunto</button>
+</div>
+<div class="stats" aria-label="Resumo do conjunto">
+<div class="stat"><div class="valor" id="st-arquivos">0</div><div class="rotulo">arquivos na base</div></div>
+<div class="stat"><div class="valor" id="st-tamanho">0 B</div><div class="rotulo">tamanho total</div></div>
+<div class="stat"><div class="valor" id="st-verificacoes">0</div><div class="rotulo">verificações feitas</div></div>
+<div class="stat"><div class="valor" id="st-atualizado">—</div><div class="rotulo">base atualizada em</div></div>
+</div>
+</section>
+
+<section aria-labelledby="t-acao">
+<h2 id="t-acao">2 · Registrar ou verificar</h2>
+<div class="modos" role="group" aria-label="Modo de operação">
+<button id="modo-registrar" type="button" aria-pressed="true">📌 Registrar linha de base</button>
+<button id="modo-verificar" type="button" aria-pressed="false">🔎 Verificar agora</button>
+</div>
+<p class="dica" id="dica-modo">Arraste arquivos ou uma pasta: o Sentinela calcula o SHA-256 de cada um e guarda como linha de base do conjunto.</p>
+<div id="zona" tabindex="0" role="button" aria-label="Área para soltar arquivos ou pasta. Pressione Enter para escolher arquivos.">
+<div class="grande">Solte arquivos ou uma pasta aqui</div>
+<p class="dica">ou use os botões abaixo — nada é enviado para servidor nenhum.</p>
+<div class="linha" style="justify-content:center">
+<button id="btn-arquivos" type="button">Escolher arquivos</button>
+<button id="btn-pasta" type="button" class="secundario">Escolher pasta</button>
+</div>
+</div>
+<input class="oculto" type="file" id="inp-arquivos" multiple aria-hidden="true" tabindex="-1">
+<input class="oculto" type="file" id="inp-pasta" webkitdirectory aria-hidden="true" tabindex="-1">
+<p id="avisos" aria-live="polite"></p>
+</section>
+
+<section aria-labelledby="t-resultado" id="sec-resultado" hidden>
+<h2 id="t-resultado">Resultado da verificação</h2>
+<div class="stats">
+<div class="stat"><div class="valor ok" id="r-ok">0</div><div class="rotulo">✅ íntegros</div></div>
+<div class="stat"><div class="valor mudou" id="r-mudou">0</div><div class="rotulo">✏️ alterados</div></div>
+<div class="stat"><div class="valor sumiu" id="r-sumiu">0</div><div class="rotulo">👻 sumiram</div></div>
+<div class="stat"><div class="valor novo" id="r-novo">0</div><div class="rotulo">🆕 novos</div></div>
+</div>
+<div id="resultado-lista"></div>
+<div class="linha" style="margin-top:14px">
+<button id="btn-relatorio" type="button">⬇️ Exportar relatório (JSON)</button>
+<button id="btn-aceitar" type="button" class="secundario">Aceitar estado atual como nova base</button>
+</div>
+</section>
+
+<section aria-labelledby="t-base">
+<h2 id="t-base">Linha de base</h2>
+<p class="dica">Estes são os hashes guardados. Exporte para levar a base a outro aparelho ou guardar uma cópia.</p>
+<div id="base-lista"></div>
+<div class="linha" style="margin-top:14px">
+<button id="btn-exportar" type="button">⬇️ Exportar base (JSON)</button>
+<button id="btn-importar" type="button" class="secundario">⬆️ Importar base (JSON)</button>
+<input class="oculto" type="file" id="inp-importar" accept="application/json,.json" aria-hidden="true" tabindex="-1">
+</div>
+</section>
+
+<section aria-labelledby="t-historico">
+<h2 id="t-historico">Histórico de verificações</h2>
+<div id="historico-lista"></div>
+</section>
+
+<section aria-labelledby="t-limites">
+<h2 id="t-limites">Limites honestos</h2>
+<ul>
+<li>O navegador <strong>não monitora em segundo plano</strong>: a verificação acontece quando você volta aqui e solta os arquivos de novo.</li>
+<li>Arquivos são identificados pelo caminho/nome que o navegador informa; renomear um arquivo aparece como “sumiu + novo”.</li>
+<li>A base vive no <code>localStorage</code> deste navegador — limpar os dados do site apaga os conjuntos. Exporte o JSON para ter cópia.</li>
+<li>Hash igual = conteúdo igual (SHA-256). O Sentinela detecta mudança, mas não diz <em>quem</em> mudou nem recupera o arquivo.</li>
+</ul>
+</section>
+</main>
+<footer>ARA 401 Sentinela · família <a href="https://allyxzs.github.io/ara400/" style="color:var(--verde)">ARA 400</a> — agentes locais, privados e especializados. Um número, uma função. 🛡️</footer>
+<script>
+"use strict";
+const LIA_COLORS={H:"#99293f",S:"#eaa886",E:"#2f6fd0",B:"#23232b",W:"#f5f5f5"};
+const LIA_MAP=["....HHHHHHHH....","...HHHHHHHHHH...","..HHHHHHHHHHHH..","..HHSSSSSSSSHH..","..HSSSSSSSSSSH..","..HSSESSSSESSH..","..HSSSSSSSSSSH..","...SSSSSSSSSS...","...SSSSSSSSSS...","....HHHHHHHH....","...HHHHHHHHHH...","..HHHHBBBBHHHH..","..HHHBBBBBBHHH..","..HHBBBBBBBBHH..","...BBBBBBBBBB...","...WW......WW..."];
+(function(){const c=document.getElementById("lia"),x=c.getContext("2d");let opacos=0;
+LIA_MAP.forEach((r,y)=>{[...r].forEach((ch,px)=>{if(LIA_COLORS[ch]){x.fillStyle=LIA_COLORS[ch];x.fillRect(px,y,1,1);opacos++;}});});
+window.__liaOpacos=opacos;})();
+
+const CHAVE="ara401.v1";
+const $=id=>document.getElementById(id);
+let modo="registrar";
+let ultimoRelatorio=null;
+let ultimaSelecao=null;
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function estadoPadrao(){const id=uid();return{conjuntos:[{id,nome:"Meus arquivos",base:{},criadoEm:new Date().toISOString(),atualizadoEm:null}],ativoId:id,historico:[]};}
+let estado=carregar();
+function carregar(){try{const bruto=localStorage.getItem(CHAVE);if(!bruto)return estadoPadrao();
+const e=JSON.parse(bruto);if(!e||!Array.isArray(e.conjuntos)||!e.conjuntos.length)throw new Error("formato");
+if(!Array.isArray(e.historico))e.historico=[];
+if(!e.conjuntos.some(c=>c.id===e.ativoId))e.ativoId=e.conjuntos[0].id;return e;}catch(_){return estadoPadrao();}}
+function salvar(){localStorage.setItem(CHAVE,JSON.stringify(estado));}
+function conjunto(){return estado.conjuntos.find(c=>c.id===estado.ativoId)||estado.conjuntos[0];}
+function avisar(msg,erro){const a=$("avisos");a.textContent=msg;a.className=erro?"erro":"";}
+function fmtBytes(n){if(n<1024)return n+" B";const u=["KB","MB","GB","TB"];let i=-1;do{n/=1024;i++;}while(n>=1024&&i<u.length-1);return n.toFixed(1).replace(".",",")+" "+u[i];}
+function fmtData(iso){if(!iso)return"—";const d=new Date(iso);return d.toLocaleDateString("pt-BR")+" "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});}
+function esc(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+
+async function sha256Hex(buffer){const digest=await crypto.subtle.digest("SHA-256",buffer);
+return[...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,"0")).join("");}
+async function sha256Texto(texto){return sha256Hex(new TextEncoder().encode(texto));}
+
+function comparar(base,atual){
+const ok=[],alterados=[],sumiram=[],novos=[];
+for(const caminho of Object.keys(atual)){
+if(!(caminho in base))novos.push(caminho);
+else if(base[caminho].hash!==atual[caminho].hash)alterados.push(caminho);
+else ok.push(caminho);}
+for(const caminho of Object.keys(base))if(!(caminho in atual))sumiram.push(caminho);
+const ord=a=>a.sort((x,y)=>x.localeCompare(y,"pt-BR"));
+return{ok:ord(ok),alterados:ord(alterados),sumiram:ord(sumiram),novos:ord(novos)};}
+
+function validarImportacao(obj){
+const erros=[];
+if(!obj||typeof obj!=="object"||Array.isArray(obj))return{ok:false,erros:["o arquivo não contém um objeto JSON válido"]};
+if(obj.app!=="ara401-sentinela")erros.push("campo app ausente ou diferente de ara401-sentinela");
+if(!obj.base||typeof obj.base!=="object"||Array.isArray(obj.base))erros.push("campo base ausente ou inválido");
+else for(const[caminho,info]of Object.entries(obj.base)){
+if(!info||typeof info!=="object"){erros.push(caminho+": entrada inválida");continue;}
+if(typeof info.hash!=="string"||!/^[0-9a-f]{64}$/.test(info.hash))erros.push(caminho+": hash SHA-256 inválido");
+if(typeof info.tamanho!=="number"||info.tamanho<0)erros.push(caminho+": tamanho inválido");}
+return{ok:erros.length===0,erros};}
+
+async function lerArquivos(arquivos){
+const entradas={};
+for(const f of arquivos){
+const caminho=f.webkitRelativePath||f.name;
+const buffer=await f.arrayBuffer();
+entradas[caminho]={hash:await sha256Hex(buffer),tamanho:f.size};}
+return entradas;}
+
+function registrar(entradas){
+const c=conjunto();let novos=0,atualizados=0;
+for(const[caminho,info]of Object.entries(entradas)){
+if(caminho in c.base)atualizados++;else novos++;
+c.base[caminho]=info;}
+c.atualizadoEm=new Date().toISOString();salvar();render();
+avisar(`📌 Linha de base registrada: ${novos} arquivo(s) novo(s), ${atualizados} atualizado(s). Total vigiado: ${Object.keys(c.base).length}.`);}
+
+function verificar(entradas){
+const c=conjunto();const r=comparar(c.base,entradas);
+ultimaSelecao=entradas;
+ultimoRelatorio={app:"ara401-sentinela",tipo:"relatorio-verificacao",conjunto:c.nome,
+verificadoEm:new Date().toISOString(),
+resumo:{integros:r.ok.length,alterados:r.alterados.length,sumiram:r.sumiram.length,novos:r.novos.length},
+detalhes:r};
+estado.historico.unshift({id:uid(),conjuntoId:c.id,conjunto:c.nome,em:ultimoRelatorio.verificadoEm,resumo:ultimoRelatorio.resumo});
+estado.historico=estado.historico.slice(0,50);salvar();render();renderResultado(r);
+const total=r.alterados.length+r.sumiram.length+r.novos.length;
+avisar(total===0?"✅ Tudo íntegro: nenhum arquivo mudou, sumiu ou apareceu."
+:`⚠️ Verificação concluída: ${r.alterados.length} alterado(s), ${r.sumiram.length} sumido(s), ${r.novos.length} novo(s).`);}
+
+async function processar(arquivos){
+if(!arquivos.length)return;
+avisar(`Calculando SHA-256 de ${arquivos.length} arquivo(s)…`);
+try{const entradas=await lerArquivos(arquivos);
+if(modo==="registrar")registrar(entradas);else verificar(entradas);}
+catch(e){avisar("Não consegui ler os arquivos: "+e.message,true);}}
+
+function renderResultado(r){
+$("sec-resultado").hidden=false;
+$("r-ok").textContent=r.ok.length;$("r-mudou").textContent=r.alterados.length;
+$("r-sumiu").textContent=r.sumiram.length;$("r-novo").textContent=r.novos.length;
+const grupo=(titulo,classe,itens)=>itens.length?`<h3 class="${classe}">${titulo} (${itens.length})</h3><ul>${itens.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`:"";
+$("resultado-lista").innerHTML=
+grupo("✏️ Alterados","mudou",r.alterados)+grupo("👻 Sumiram","sumiu",r.sumiram)+
+grupo("🆕 Novos","novo",r.novos)+grupo("✅ Íntegros","ok",r.ok)||
+'<p class="vazio">Nada para mostrar.</p>';}
+
+function render(){
+const sel=$("sel-conjunto");
+sel.innerHTML=estado.conjuntos.map(c=>`<option value="${esc(c.id)}"${c.id===estado.ativoId?" selected":""}>${esc(c.nome)}</option>`).join("");
+const c=conjunto();const caminhos=Object.keys(c.base).sort((a,b)=>a.localeCompare(b,"pt-BR"));
+$("st-arquivos").textContent=caminhos.length;
+$("st-tamanho").textContent=fmtBytes(caminhos.reduce((s,p)=>s+(c.base[p].tamanho||0),0));
+$("st-verificacoes").textContent=estado.historico.filter(h=>h.conjuntoId===c.id).length;
+$("st-atualizado").textContent=c.atualizadoEm?fmtData(c.atualizadoEm):"—";
+$("base-lista").innerHTML=caminhos.length?
+`<table><thead><tr><th>Arquivo</th><th>Tamanho</th><th>SHA-256</th><th></th></tr></thead><tbody>${
+caminhos.map(p=>`<tr><td>${esc(p)}</td><td>${fmtBytes(c.base[p].tamanho)}</td><td><code>${esc(c.base[p].hash.slice(0,16))}…</code></td><td><button type="button" class="secundario" data-remover="${esc(p)}" aria-label="Remover ${esc(p)} da linha de base">Remover</button></td></tr>`).join("")
+}</tbody></table>`:'<p class="vazio">Nenhum arquivo vigiado ainda. Registre a linha de base acima. 🛡️</p>';
+$("historico-lista").innerHTML=estado.historico.length?
+`<table><thead><tr><th>Quando</th><th>Conjunto</th><th>Resultado</th></tr></thead><tbody>${
+estado.historico.map(h=>`<tr><td>${fmtData(h.em)}</td><td>${esc(h.conjunto)}</td><td>✅ ${h.resumo.integros} · ✏️ ${h.resumo.alterados} · 👻 ${h.resumo.sumiram} · 🆕 ${h.resumo.novos}</td></tr>`).join("")
+}</tbody></table>`:'<p class="vazio">Nenhuma verificação ainda.</p>';
+document.querySelectorAll("[data-remover]").forEach(b=>b.addEventListener("click",()=>{
+delete conjunto().base[b.dataset.remover];conjunto().atualizadoEm=new Date().toISOString();salvar();render();
+avisar("Arquivo removido da linha de base.");}));}
+
+function baixar(nome,obj){
+const blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"});
+const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nome;a.click();
+setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+
+function definirModo(novo){
+modo=novo;
+$("modo-registrar").setAttribute("aria-pressed",String(modo==="registrar"));
+$("modo-verificar").setAttribute("aria-pressed",String(modo==="verificar"));
+$("dica-modo").textContent=modo==="registrar"
+?"Arraste arquivos ou uma pasta: o Sentinela calcula o SHA-256 de cada um e guarda como linha de base do conjunto."
+:"Arraste os mesmos arquivos ou a mesma pasta: o Sentinela compara com a linha de base e mostra o que mudou, sumiu ou apareceu.";}
+
+$("modo-registrar").addEventListener("click",()=>definirModo("registrar"));
+$("modo-verificar").addEventListener("click",()=>definirModo("verificar"));
+$("sel-conjunto").addEventListener("change",e=>{estado.ativoId=e.target.value;salvar();render();});
+$("btn-novo").addEventListener("click",()=>{
+const nome=$("nome-conjunto").value.trim()||("Conjunto "+(estado.conjuntos.length+1));
+const c={id:uid(),nome,base:{},criadoEm:new Date().toISOString(),atualizadoEm:null};
+estado.conjuntos.push(c);estado.ativoId=c.id;$("nome-conjunto").value="";salvar();render();
+avisar(`Conjunto “${nome}” criado. Registre a linha de base dele.`);});
+$("btn-excluir").addEventListener("click",()=>{
+if(estado.conjuntos.length===1){avisar("É o único conjunto — crie outro antes de excluir este.",true);return;}
+const nome=conjunto().nome;
+estado.conjuntos=estado.conjuntos.filter(c=>c.id!==estado.ativoId);
+estado.ativoId=estado.conjuntos[0].id;salvar();render();avisar(`Conjunto “${nome}” excluído.`);});
+$("btn-arquivos").addEventListener("click",()=>$("inp-arquivos").click());
+$("btn-pasta").addEventListener("click",()=>$("inp-pasta").click());
+$("inp-arquivos").addEventListener("change",e=>{processar([...e.target.files]);e.target.value="";});
+$("inp-pasta").addEventListener("change",e=>{processar([...e.target.files]);e.target.value="";});
+const zona=$("zona");
+zona.addEventListener("click",e=>{if(e.target===zona||e.target.closest(".grande"))$("inp-arquivos").click();});
+zona.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("inp-arquivos").click();}});
+["dragenter","dragover"].forEach(ev=>zona.addEventListener(ev,e=>{e.preventDefault();zona.classList.add("arrastando");}));
+["dragleave","drop"].forEach(ev=>zona.addEventListener(ev,e=>{e.preventDefault();zona.classList.remove("arrastando");}));
+zona.addEventListener("drop",e=>processar([...e.dataTransfer.files]));
+$("btn-exportar").addEventListener("click",()=>{
+const c=conjunto();
+baixar("ara401-base-"+c.nome.replace(/\s+/g,"-").toLowerCase()+".json",
+{app:"ara401-sentinela",tipo:"linha-de-base",versao:1,conjunto:c.nome,exportadoEm:new Date().toISOString(),base:c.base});
+avisar("Base exportada em JSON.");});
+$("btn-importar").addEventListener("click",()=>$("inp-importar").click());
+$("inp-importar").addEventListener("change",async e=>{
+const f=e.target.files[0];e.target.value="";if(!f)return;
+try{const obj=JSON.parse(await f.text());const v=validarImportacao(obj);
+if(!v.ok){avisar("Importação rejeitada:\n• "+v.erros.join("\n• "),true);return;}
+const c={id:uid(),nome:(obj.conjunto||"Base importada")+" (importado)",base:obj.base,
+criadoEm:new Date().toISOString(),atualizadoEm:new Date().toISOString()};
+estado.conjuntos.push(c);estado.ativoId=c.id;salvar();render();
+avisar(`Base importada: ${Object.keys(obj.base).length} arquivo(s) no conjunto “${c.nome}”.`);}
+catch(err){avisar("Importação rejeitada: o arquivo não é um JSON válido ("+err.message+").",true);}});
+$("btn-relatorio").addEventListener("click",()=>{
+if(ultimoRelatorio){baixar("ara401-relatorio.json",ultimoRelatorio);avisar("Relatório exportado em JSON.");}});
+$("btn-aceitar").addEventListener("click",()=>{
+if(!ultimaSelecao)return;
+conjunto().base=ultimaSelecao;conjunto().atualizadoEm=new Date().toISOString();salvar();render();
+avisar("Estado atual aceito como nova linha de base. 🛡️");});
+
+render();
+window.Sentinela={sha256Texto,comparar,validarImportacao,registrar,verificar,definirModo,
+estado:()=>estado,conjunto,ultimoRelatorio:()=>ultimoRelatorio};
+</script>
+</body>
+</html>
