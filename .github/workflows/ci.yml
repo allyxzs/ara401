@@ -1,0 +1,17 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Smoke check do Sentinela
+        run: |
+          test -f index.html
+          grep -q "ARA 401 Sentinela" index.html
+          grep -q "window.Sentinela" index.html
+          python3 -m py_compile verify.py capture.py
+          echo "smoke OK"
